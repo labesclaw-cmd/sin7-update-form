@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>七原罪天堂私服｜更新表</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Microsoft JhengHei',sans-serif;font-size:13px;background:#040c18;color:#c8d8e8;padding:20px;min-height:100vh}
+.wrap{max-width:720px;margin:0 auto;background:#0a1a32;padding:32px;border:1px solid #0c2040;border-radius:8px;box-shadow:0 4px 24px rgba(0,0,0,.6)}
+h1{font-size:22px;text-align:center;margin-bottom:6px;color:#c8a040;letter-spacing:.06em;font-family:'Georgia',serif}
+.server-name{text-align:center;font-size:14px;color:#6888a0;margin-bottom:6px}
+.subtitle{text-align:center;color:#3a5a78;font-size:11px;margin-bottom:30px;border-bottom:1px solid #0c2040;padding-bottom:16px}
+h2{font-size:12px;background:#040c18;color:#c8a040;padding:7px 12px;margin:24px 0 12px;letter-spacing:.06em;border-radius:3px;border-left:3px solid #c89428}
+.field{margin-bottom:14px}
+label{display:block;font-size:11px;color:#6888a0;margin-bottom:5px;font-weight:600;letter-spacing:.04em}
+input[type=text],input[type=url],textarea,select{
+  width:100%;background:#040c18;border:1px solid #0c2040;color:#c8d8e8;
+  padding:9px 12px;font-size:13px;font-family:inherit;border-radius:4px;transition:border .2s}
+input:focus,textarea:focus,select:focus{outline:none;border-color:#c89428;box-shadow:0 0 0 2px rgba(200,148,40,.15)}
+select option{background:#0a1a32}
+textarea{resize:vertical;min-height:100px;line-height:1.7}
+.required{color:#e04040}
+.note{font-size:11px;color:#2a4a68;margin-top:5px;line-height:1.6}
+.fee-box{background:#040c18;border-left:3px solid #c89428;padding:10px 14px;border-radius:0 4px 4px 0;margin-top:8px;font-size:12px;color:#8a6820}
+.fee-box strong{font-size:15px;color:#c8a040}
+.upload-area{border:2px dashed #0c2040;border-radius:4px;padding:18px;text-align:center;cursor:pointer;transition:all .2s;background:#040c18}
+.upload-area:hover,.upload-area.dragover{border-color:#c89428;background:#071020}
+.upload-area .icon{font-size:24px;margin-bottom:6px}
+.upload-area p{font-size:11px;color:#2a4a68;margin-top:4px}
+#file-preview{margin-top:10px;display:none}
+#file-preview img{max-width:100%;max-height:200px;border-radius:4px;border:1px solid #0c2040}
+#file-name{font-size:11px;color:#c8a040;margin-top:6px}
+.or-divider{display:flex;align-items:center;gap:10px;margin:12px 0;color:#1a3050;font-size:11px}
+.or-divider::before,.or-divider::after{content:'';flex:1;height:1px;background:#0c2040}
+.submit-btn{width:100%;background:#c89428;color:#040c18;border:none;padding:14px;font-size:15px;font-weight:bold;border-radius:4px;cursor:pointer;margin-top:24px;transition:background .2s;letter-spacing:.1em}
+.submit-btn:hover{background:#e0a830}
+.submit-btn:disabled{background:#1a2a3a;color:#3a5a78;cursor:not-allowed}
+#submit-status{margin-top:14px;font-size:13px;display:none;text-align:center;padding:12px;border-radius:4px}
+.warn-box{background:#1a0e00;border-left:3px solid #c87820;padding:8px 12px;font-size:11px;color:#8a5010;border-radius:0 4px 4px 0;margin-top:6px}
+#size-warning{display:none}
+.client-badge{display:inline-flex;align-items:center;gap:8px;background:#040c18;border:1px solid #c8942840;border-radius:20px;padding:6px 16px;font-size:12px;color:#c8a040;margin-bottom:4px}
+.client-badge .dot{width:7px;height:7px;background:#4aaa60;border-radius:50%}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>官網更新表</h1>
+<p class="server-name" id="display-server-name">── 伺服器名稱 ──</p>
+<p class="subtitle">填寫完畢後送出，確認收款後將於當晚進行更新，完成後以 LINE 通知您</p>
+
+<!-- A. 客戶資訊（自動帶入） -->
+<h2>A．客戶資訊</h2>
+<div class="field" style="text-align:center">
+  <div class="client-badge">
+    <span class="dot"></span>
+    <span id="badge-name">載入中…</span>
+  </div>
+  <p class="note" style="text-align:center;margin-top:8px">此為您的專屬更新表，聯絡資訊已記錄於合約中</p>
+</div>
+
+<!-- B. 更新類別 -->
+<h2>B．更新類別</h2>
+<div class="field">
+  <label>本次更新的項目 <span class="required">*</span></label>
+  <select id="update_category" onchange="updateFeePreview()">
+    <option value="">── 請選擇 ──</option>
+    <optgroup label="▌ 首頁">
+      <option value="banner_replace">Banner / 首頁大圖更換</option>
+      <option value="announcement">最新公告 / 公告欄更新</option>
+      <option value="server_info">伺服器核心設定更新（版本、倍率、開關機時間等）</option>
+    </optgroup>
+    <optgroup label="▌ 職業介紹">
+      <option value="character_info">職業介紹內容更新</option>
+    </optgroup>
+    <optgroup label="▌ 資料庫">
+      <option value="boss_card">BOSS卡資料庫更新</option>
+      <option value="item_db">道具資料庫更新（特殊裝備 / 符石）</option>
+      <option value="equip_db">裝備資料庫更新（精選裝備）</option>
+      <option value="weapon_db">武器資料庫更新</option>
+      <option value="skill_db">金技資料庫更新</option>
+      <option value="mapbadge_db">地圖徽章資料庫更新</option>
+      <option value="material_db">材料收集資料庫更新</option>
+      <option value="color_db">炫色資料庫更新</option>
+      <option value="bonus_db">加成資料庫更新（轉生能力加成）</option>
+    </optgroup>
+    <optgroup label="▌ 攻略指南">
+      <option value="newbie_guide">新手指導教學更新</option>
+      <option value="guide_content">攻略指南文章更新</option>
+    </optgroup>
+    <optgroup label="▌ 排行榜">
+      <option value="rank_update">排行榜更新</option>
+    </optgroup>
+    <optgroup label="▌ 附加功能">
+      <option value="download_link">下載連結更換</option>
+      <option value="social_links">社群連結更換（Discord / FB / LINE）</option>
+    </optgroup>
+    <optgroup label="▌ 通用">
+      <option value="image_replace">圖片更換 / 新增</option>
+      <option value="text_only">純文案修改（僅文字，無圖片）</option>
+      <option value="other">其他（請在說明欄詳述）</option>
+    </optgroup>
+  </select>
+</div>
+<div id="fee-preview" class="fee-box" style="display:none">
+  費用估算：<strong id="fee-text">-</strong>
+  <span style="font-size:11px;color:#3a5060;margin-left:8px">（若有提供圖片 +NT$300）</span>
+</div>
+
+<!-- C. 更新內容說明 -->
+<h2>C．更新內容說明</h2>
+<div class="field">
+  <label>請詳細說明本次想更新的內容 <span class="required">*</span></label>
+  <textarea id="update_content" placeholder="例：把首頁 Banner 換成過年活動圖，活動日期 2/10~2/16，文字改為「雙倍經驗活動開跑！限時 7 天」，按鈕連結改為 https://discord.gg/xxx"></textarea>
+  <p class="note">描述越詳細，更新越精準，也能避免來回修改的費用。</p>
+</div>
+
+<!-- D. 圖檔提供 -->
+<h2>D．圖檔提供（如適用）</h2>
+<div class="field">
+  <label>圖片連結（Google Drive / Imgur 等，建議方式）</label>
+  <input type="url" id="image_link" placeholder="https://drive.google.com/..." onchange="updateFeePreview()">
+  <p class="note">請確認分享權限為「知道連結的人皆可檢視」</p>
+</div>
+
+<div class="or-divider">或 直接上傳</div>
+
+<div class="field">
+  <div class="upload-area" id="upload-area" onclick="document.getElementById('file-input').click()"
+       ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+    <div class="icon">📎</div>
+    <div>點此選擇圖片，或將圖片拖曳到此區域</div>
+    <p>支援 JPG、PNG、WebP，檔案大小限制 2MB<br>超過 2MB 請使用上方連結方式提供</p>
+  </div>
+  <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="handleFileSelect(event)">
+  <div id="size-warning" class="warn-box">⚠️ 圖片超過 2MB，請改用上方「圖片連結」方式提供</div>
+  <div id="file-preview"><img id="preview-img" src="" alt="預覽"><div id="file-name"></div></div>
+</div>
+
+<!-- E. 備註 -->
+<h2>E．備註 / 其他說明</h2>
+<div class="field">
+  <textarea id="extra_note" placeholder="其他需要補充的說明（可留空）" style="min-height:60px"></textarea>
+</div>
+
+<button class="submit-btn" id="submit-btn" onclick="submitUpdate()">送出更新申請</button>
+<div id="submit-status"></div>
+
+</div>
+
+<script>
+const SCRIPT_URL  = 'https://script.google.com/macros/s/AKfycbwlnlljZSczK4ivsr0s4HU04WQ1BcrVr2fYW3Nb3MoP56Gl1gobjavjhQXu3ZxHdepU/exec';
+const CLIENT_ID   = 'sin7';
+const CLIENT_NAME = '七原罪天堂私服';
+
+document.getElementById('display-server-name').textContent = CLIENT_NAME;
+document.getElementById('badge-name').textContent = CLIENT_NAME;
+document.title = CLIENT_NAME + '｜更新表';
+
+const FEE = {
+  banner_replace:  [800,  1500],
+  announcement:    [500,  1200],
+  server_info:     [500,  1200],
+  character_info:  [800,  1500],
+  boss_card:       [800,  1500],
+  item_db:         [800,  1500],
+  equip_db:        [800,  1500],
+  weapon_db:       [800,  1500],
+  skill_db:        [800,  1500],
+  mapbadge_db:     [800,  1500],
+  material_db:     [800,  1500],
+  color_db:        [800,  1500],
+  bonus_db:        [800,  1500],
+  newbie_guide:    [800,  1500],
+  guide_content:   [800,  1500],
+  rank_update:     [500,  1200],
+  download_link:   [500,   800],
+  social_links:    [500,   800],
+  image_replace:   [800,  1500],
+  text_only:       [500,  1200],
+  other:           [1000, 5000],
+};
+
+let imageBase64 = '';
+let imageMime   = '';
+
+function updateFeePreview() {
+  const cat    = document.getElementById('update_category').value;
+  const hasImg = imageBase64 || document.getElementById('image_link').value.trim();
+  const box    = document.getElementById('fee-preview');
+  const txt    = document.getElementById('fee-text');
+  if (!cat || !FEE[cat]) { box.style.display = 'none'; return; }
+  const [mn, mx] = FEE[cat];
+  const adj = hasImg ? 300 : 0;
+  txt.textContent = 'NT$' + (mn + adj).toLocaleString() + ' ~ ' + (mx + adj).toLocaleString();
+  box.style.display = 'block';
+}
+
+function handleFileSelect(e) { processFile(e.target.files[0]); }
+function handleDragOver(e)   { e.preventDefault(); document.getElementById('upload-area').classList.add('dragover'); }
+function handleDragLeave(e)  { document.getElementById('upload-area').classList.remove('dragover'); }
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('upload-area').classList.remove('dragover');
+  if (e.dataTransfer.files[0]) processFile(e.dataTransfer.files[0]);
+}
+
+function processFile(file) {
+  if (!file) return;
+  document.getElementById('size-warning').style.display = 'none';
+  if (file.size > 2 * 1024 * 1024) {
+    document.getElementById('size-warning').style.display = 'block';
+    imageBase64 = ''; imageMime = '';
+    document.getElementById('file-preview').style.display = 'none';
+    return;
+  }
+  imageMime = file.type;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const full   = ev.target.result;
+    imageBase64  = full.split(',')[1];
+    document.getElementById('preview-img').src = full;
+    document.getElementById('file-name').textContent =
+      '✅ ' + file.name + '（' + (file.size / 1024).toFixed(0) + ' KB）';
+    document.getElementById('file-preview').style.display = 'block';
+    updateFeePreview();
+  };
+  reader.readAsDataURL(file);
+}
+
+function submitUpdate() {
+  const catKey  = document.getElementById('update_category').value;
+  const content = document.getElementById('update_content').value.trim();
+  if (!catKey)  { alert('請選擇更新類別');     document.getElementById('update_category').focus();  return; }
+  if (!content) { alert('請填寫更新內容說明'); document.getElementById('update_content').focus();   return; }
+
+  const catLabel = document.getElementById('update_category').options[
+    document.getElementById('update_category').selectedIndex
+  ].text;
+  const hasImg   = imageBase64 || document.getElementById('image_link').value.trim();
+  const feeRange = FEE[catKey] || [0, 0];
+  const adj      = hasImg ? 300 : 0;
+
+  const payload = {
+    client_id:       CLIENT_ID,
+    client_name:     CLIENT_NAME,
+    update_category: catKey,
+    category_label:  catLabel,
+    fee_min:         feeRange[0] + adj,
+    fee_max:         feeRange[1] + adj,
+    fee_estimate:    'NT$' + (feeRange[0] + adj).toLocaleString() + ' ~ ' + (feeRange[1] + adj).toLocaleString(),
+    update_content:  content,
+    image_link:      document.getElementById('image_link').value.trim(),
+    image_base64:    imageBase64,
+    image_mime:      imageMime,
+    extra_note:      document.getElementById('extra_note').value.trim(),
+  };
+
+  const btn    = document.getElementById('submit-btn');
+  const status = document.getElementById('submit-status');
+  btn.disabled = true; btn.textContent = '傳送中…';
+  status.style.display = 'block'; status.style.background = '#040c18';
+  status.style.color = '#6888a0'; status.textContent = '資料傳送中，請稍候…';
+
+  fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) })
+    .then(function(r) { return r.json(); })
+    .then(function(res) {
+      if (res.result === 'success') {
+        status.style.color = '#4a9060'; status.style.background = '#04100a';
+        status.innerHTML = '✅ 申請已送出！費用估算：<strong style="color:#c8a040">' + res.fee + '</strong><br>確認收款後將於當晚進行更新，完成後以 LINE 通知您。';
+        btn.textContent = '已送出';
+      } else { throw new Error(res.error || 'unknown'); }
+    })
+    .catch(function(err) {
+      status.style.color = '#e04040'; status.style.background = '#100404';
+      status.textContent = '❌ 送出失敗，請截圖以 LINE 傳送給我們。錯誤：' + err.message;
+      btn.disabled = false; btn.textContent = '重新送出';
+    });
+}
+</script>
+</body>
+</html>

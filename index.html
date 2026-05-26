@@ -143,7 +143,7 @@ textarea{resize:vertical;min-height:100px;line-height:1.7}
     <p>支援 JPG、PNG、WebP，每張限 2MB｜最多上傳 3 張</p>
   </div>
   <div id="upload-counter" style="display:none"></div>
-  <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="handleFileSelect(event)">
+  <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" multiple style="display:none" onchange="handleFileSelect(event)">
   <div id="size-warning" class="warn-box">⚠️ 圖片超過 2MB，請改用上方「圖片連結」方式提供</div>
 </div>
 
@@ -206,7 +206,9 @@ function updateFeePreview() {
   box.style.display = 'block';
 }
 
-function handleFileSelect(e) { processFile(e.target.files[0]); }
+function handleFileSelect(e) {
+  Array.from(e.target.files).forEach(function(f) { processFile(f); });
+}
 function handleDragOver(e)   { e.preventDefault(); document.getElementById('upload-area').classList.add('dragover'); }
 function handleDragLeave(e)  { document.getElementById('upload-area').classList.remove('dragover'); }
 function handleDrop(e) {

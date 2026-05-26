@@ -28,9 +28,12 @@ textarea{resize:vertical;min-height:100px;line-height:1.7}
 .upload-area:hover,.upload-area.dragover{border-color:#c89428;background:#071020}
 .upload-area .icon{font-size:24px;margin-bottom:6px}
 .upload-area p{font-size:11px;color:#2a4a68;margin-top:4px}
-#file-preview{margin-top:10px;display:none}
-#file-preview img{max-width:100%;max-height:200px;border-radius:4px;border:1px solid #0c2040}
-#file-name{font-size:11px;color:#c8a040;margin-top:6px}
+.img-item{display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px;background:#040c18;border-radius:4px;border:1px solid #0c2040}
+.img-item img{max-height:60px;max-width:80px;border-radius:3px;object-fit:cover}
+.img-item-info{flex:1;font-size:11px;color:#c8a040}
+.img-item-remove{font-size:11px;padding:2px 8px;border:1px solid #1a3050;border-radius:3px;background:#0a1a32;cursor:pointer;color:#e04040}
+#images-list{margin-top:4px}
+#upload-counter{font-size:11px;color:#3a5a78;margin-top:4px}
 .or-divider{display:flex;align-items:center;gap:10px;margin:12px 0;color:#1a3050;font-size:11px}
 .or-divider::before,.or-divider::after{content:'';flex:1;height:1px;background:#0c2040}
 .submit-btn{width:100%;background:#c89428;color:#040c18;border:none;padding:14px;font-size:15px;font-weight:bold;border-radius:4px;cursor:pointer;margin-top:24px;transition:background .2s;letter-spacing:.1em}
@@ -115,6 +118,11 @@ textarea{resize:vertical;min-height:100px;line-height:1.7}
   <textarea id="update_content" placeholder="例：把首頁 Banner 換成過年活動圖，活動日期 2/10~2/16，文字改為「雙倍經驗活動開跑！限時 7 天」，按鈕連結改為 https://discord.gg/xxx"></textarea>
   <p class="note">描述越詳細，更新越精準，也能避免來回修改的費用。</p>
 </div>
+<div class="field">
+  <label>圖檔文字內容（如排行榜名單、資料清單等）</label>
+  <textarea id="image_parsed_content" placeholder="若本次更新含圖片解析，請在此輸入圖片中的文字內容，例如：&#10;1. 天堂戰士 - 劍士&#10;2. 暗夜遊俠 - 妖精&#10;3. 烈火之心 - 法師" style="min-height:100px"></textarea>
+  <p class="note">方便我們直接依照文字內容更新頁面，不需再手動辨識圖片。</p>
+</div>
 
 <!-- D. 圖檔提供 -->
 <h2>D．圖檔提供（如適用）</h2>
@@ -124,18 +132,19 @@ textarea{resize:vertical;min-height:100px;line-height:1.7}
   <p class="note">請確認分享權限為「知道連結的人皆可檢視」</p>
 </div>
 
-<div class="or-divider">或 直接上傳</div>
+<div class="or-divider">或 直接上傳（最多 3 張）</div>
 
 <div class="field">
+  <div id="images-list"></div>
   <div class="upload-area" id="upload-area" onclick="document.getElementById('file-input').click()"
        ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
     <div class="icon">📎</div>
     <div>點此選擇圖片，或將圖片拖曳到此區域</div>
-    <p>支援 JPG、PNG、WebP，檔案大小限制 2MB<br>超過 2MB 請使用上方連結方式提供</p>
+    <p>支援 JPG、PNG、WebP，每張限 2MB｜最多上傳 3 張</p>
   </div>
+  <div id="upload-counter" style="display:none"></div>
   <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="handleFileSelect(event)">
   <div id="size-warning" class="warn-box">⚠️ 圖片超過 2MB，請改用上方「圖片連結」方式提供</div>
-  <div id="file-preview"><img id="preview-img" src="" alt="預覽"><div id="file-name"></div></div>
 </div>
 
 <!-- E. 備註 -->
@@ -150,7 +159,7 @@ textarea{resize:vertical;min-height:100px;line-height:1.7}
 </div>
 
 <script>
-const SCRIPT_URL  = 'https://script.google.com/macros/s/AKfycbwlnlljZSczK4ivsr0s4HU04WQ1BcrVr2fYW3Nb3MoP56Gl1gobjavjhQXu3ZxHdepU/exec';
+const SCRIPT_URL  = 'https://script.google.com/macros/s/AKfycbzE46gphrd2XqI9Hi5uKXpGyT6gChQDoDtIZIym1FNvZITHXylL3AA4XwAlGRA1Vy-z/exec';
 const CLIENT_ID   = 'sin7';
 const CLIENT_NAME = '七原罪天堂私服';
 
@@ -182,12 +191,12 @@ const FEE = {
   other:           [1000, 5000],
 };
 
-let imageBase64 = '';
-let imageMime   = '';
+let images = [];
+const MAX_IMAGES = 3;
 
 function updateFeePreview() {
   const cat    = document.getElementById('update_category').value;
-  const hasImg = imageBase64 || document.getElementById('image_link').value.trim();
+  const hasImg = images.length > 0 || document.getElementById('image_link').value.trim();
   const box    = document.getElementById('fee-preview');
   const txt    = document.getElementById('fee-text');
   if (!cat || !FEE[cat]) { box.style.display = 'none'; return; }
@@ -209,24 +218,67 @@ function handleDrop(e) {
 function processFile(file) {
   if (!file) return;
   document.getElementById('size-warning').style.display = 'none';
+  if (images.length >= MAX_IMAGES) return;
   if (file.size > 2 * 1024 * 1024) {
     document.getElementById('size-warning').style.display = 'block';
-    imageBase64 = ''; imageMime = '';
-    document.getElementById('file-preview').style.display = 'none';
     return;
   }
-  imageMime = file.type;
   const reader = new FileReader();
   reader.onload = function(ev) {
-    const full   = ev.target.result;
-    imageBase64  = full.split(',')[1];
-    document.getElementById('preview-img').src = full;
-    document.getElementById('file-name').textContent =
-      '✅ ' + file.name + '（' + (file.size / 1024).toFixed(0) + ' KB）';
-    document.getElementById('file-preview').style.display = 'block';
+    const full = ev.target.result;
+    const idx  = images.length;
+    images.push({ base64: full.split(',')[1], mime: file.type });
+    const item = document.createElement('div');
+    item.className = 'img-item';
+    item.id = 'img-item-' + idx;
+    item.innerHTML = '<img src="' + full + '" alt="預覽">'
+      + '<div class="img-item-info">✅ ' + file.name + '（' + (file.size/1024).toFixed(0) + ' KB）</div>'
+      + '<button type="button" class="img-item-remove" onclick="removeImage(' + idx + ')">✕ 移除</button>';
+    document.getElementById('images-list').appendChild(item);
+    updateUploadUI();
     updateFeePreview();
   };
   reader.readAsDataURL(file);
+}
+
+function removeImage(idx) {
+  images.splice(idx, 1);
+  const list = document.getElementById('images-list');
+  list.innerHTML = '';
+  const tmp = images.slice();
+  images = [];
+  tmp.forEach(function(img) {
+    const i = images.length;
+    images.push(img);
+    const item = document.createElement('div');
+    item.className = 'img-item';
+    item.id = 'img-item-' + i;
+    item.innerHTML = '<img src="data:' + img.mime + ';base64,' + img.base64 + '" alt="預覽">'
+      + '<div class="img-item-info">✅ 圖片 ' + (i+1) + '</div>'
+      + '<button type="button" class="img-item-remove" onclick="removeImage(' + i + ')">✕ 移除</button>';
+    list.appendChild(item);
+  });
+  updateUploadUI();
+  updateFeePreview();
+}
+
+function updateUploadUI() {
+  const area    = document.getElementById('upload-area');
+  const counter = document.getElementById('upload-counter');
+  if (images.length >= MAX_IMAGES) {
+    area.style.display = 'none';
+    counter.style.display = 'block';
+    counter.textContent = '已達上限（3/3 張）';
+  } else {
+    area.style.display = '';
+    if (images.length > 0) {
+      counter.style.display = 'block';
+      counter.textContent = '已上傳 ' + images.length + '/' + MAX_IMAGES + ' 張，可繼續新增';
+    } else {
+      counter.style.display = 'none';
+    }
+  }
+  document.getElementById('file-input').value = '';
 }
 
 function submitUpdate() {
@@ -238,23 +290,23 @@ function submitUpdate() {
   const catLabel = document.getElementById('update_category').options[
     document.getElementById('update_category').selectedIndex
   ].text;
-  const hasImg   = imageBase64 || document.getElementById('image_link').value.trim();
+  const hasImg   = images.length > 0 || document.getElementById('image_link').value.trim();
   const feeRange = FEE[catKey] || [0, 0];
   const adj      = hasImg ? 300 : 0;
 
   const payload = {
-    client_id:       CLIENT_ID,
-    client_name:     CLIENT_NAME,
-    update_category: catKey,
-    category_label:  catLabel,
-    fee_min:         feeRange[0] + adj,
-    fee_max:         feeRange[1] + adj,
-    fee_estimate:    'NT$' + (feeRange[0] + adj).toLocaleString() + ' ~ ' + (feeRange[1] + adj).toLocaleString(),
-    update_content:  content,
-    image_link:      document.getElementById('image_link').value.trim(),
-    image_base64:    imageBase64,
-    image_mime:      imageMime,
-    extra_note:      document.getElementById('extra_note').value.trim(),
+    client_id:            CLIENT_ID,
+    client_name:          CLIENT_NAME,
+    update_category:      catKey,
+    category_label:       catLabel,
+    fee_min:              feeRange[0] + adj,
+    fee_max:              feeRange[1] + adj,
+    fee_estimate:         'NT$' + (feeRange[0] + adj).toLocaleString() + ' ~ ' + (feeRange[1] + adj).toLocaleString(),
+    update_content:       content,
+    image_link:           document.getElementById('image_link').value.trim(),
+    images:               images,
+    image_parsed_content: document.getElementById('image_parsed_content').value.trim(),
+    extra_note:           document.getElementById('extra_note').value.trim(),
   };
 
   const btn    = document.getElementById('submit-btn');
